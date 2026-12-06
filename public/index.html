@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100609">
+<title>STA LEWANI MD | WhatsApp Pairing</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:radial-gradient(circle at top,#3b1018,#100609 65%);
+ color:#fff;min-height:100vh;padding:20px
+}
+header{
+ max-width:950px;margin:auto;display:flex;
+ justify-content:space-between;align-items:center;
+ padding:15px 0
+}
+.logo{font-size:21px;font-weight:bold;color:#ff334f}
+select,input,button{font:inherit}
+select{
+ background:#241016;color:white;border:1px solid #742333;
+ padding:10px;border-radius:9px
+}
+main{max-width:600px;margin:55px auto 30px;text-align:center}
+.badge{
+ display:inline-block;padding:8px 15px;border-radius:30px;
+ background:#3b1018;color:#ff657b;font-size:13px
+}
+h1{font-size:35px;margin:20px 0 10px}
+h1 span{color:#ff405b}
+.subtitle{color:#d4bfc4;line-height:1.9}
+.card{
+ background:rgba(32,11,16,.95);
+ border:1px solid #70202d;border-radius:20px;
+ padding:25px;margin-top:30px;text-align:right;
+ box-shadow:0 15px 45px #0005
+}
+label{display:block;margin:18px 0 9px;font-weight:bold}
+input{
+ width:100%;padding:15px;border-radius:10px;
+ border:1px solid #81303c;background:#14090c;
+ color:white;outline:none;direction:ltr;text-align:left
+}
+input:focus{border-color:#ff405b}
+button{
+ width:100%;padding:15px;margin-top:22px;
+ border:0;border-radius:10px;background:#ff2948;
+ color:#ffffff;font-weight:bold;cursor:pointer
+}
+button:disabled{opacity:.6;cursor:wait}
+#result{
+ display:none;margin-top:20px;padding:15px;
+ border-radius:10px;background:#14090c;
+ text-align:center;overflow-wrap:anywhere
+}
+#code{font-size:27px;letter-spacing:5px;color:#ff405b}
+#message{color:#e0cbd0;line-height:1.8}
+.steps{
+ margin-top:25px;color:#e0cbd0;
+ line-height:2.1;font-size:14px
+}
+footer{text-align:center;color:#a98b91;font-size:12px;margin:45px 0 15px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo"><img src="/logo.webp" alt="STA LEWANI MD Logo" style="width:95px;height:95px;object-fit:contain;display:block"></div>
+ <select id="language" aria-label="Language">
+  <option value="ps">پښتو</option>
+  <option value="fa">دری</option>
+  <option value="ur">اردو</option>
+  <option value="en">English</option>
+ </select>
+</header>
+
+<main>
+ <div class="badge" id="badge">● د WhatsApp عامه Pairing سیستم</div>
+ <h1>STA <span>LEWANI</span> MD</h1>
+ <p class="subtitle" id="subtitle">خپل WhatsApp له STA LEWANI MD بوټ سره وصل کړئ او خپل ځانګړی Pairing Code ترلاسه کړئ.</p>
+
+ <section class="card">
+  <label id="serverLabel" for="server">سرور انتخاب کړئ</label>
+  <select id="server" style="width:100%">
+   <option value="main">Main Server</option>
+  </select>
+
+  <label id="phoneLabel" for="number">د WhatsApp شمېره</label>
+  <input id="number" type="tel" placeholder="937XXXXXXXX" autocomplete="tel" inputmode="numeric">
+
+  <button id="pairButton" onclick="getPairingCode()">د Pairing Code ترلاسه کول</button>
+
+  <div id="result">
+   <div id="message"></div>
+   <div id="code"></div>
+  </div>
+
+  <div class="steps" id="steps">
+   ۱. خپله شمېره د هېواد له کوډ سره ولیکئ.<br>
+   ۲. د Pairing Code تڼۍ کېکاږئ.<br>
+   ۳. WhatsApp ته لاړ شئ.<br>
+   ۴. Linked Devices → Link with phone number instead انتخاب کړئ.
+  </div>
+ </section>
+</main>
+
+<section style="text-align:center;margin:25px auto;padding:18px">
+<h3>زموږ واټساپ چینلونه</h3>
+<p><a href="https://whatsapp.com/channel/0029Vb7nnGCATRSlTZaQfu2k" target="_blank" rel="noopener">📢 چینل ۱</a></p>
+<p><a href="https://whatsapp.com/channel/0029VbC2BV49hXF7hxSRf90L" target="_blank" rel="noopener">📢 چینل ۲</a></p>
+</section>
+<footer>© 2026 STA LEWANI MD — All Rights Reserved</footer>
+
+<script>
+const translations={
+ ps:{
+  badge:'● د WhatsApp عامه Pairing سیستم',
+  subtitle:'خپل WhatsApp له STA LEWANI MD بوټ سره وصل کړئ او خپل ځانګړی Pairing Code ترلاسه کړئ.',
+  server:'سرور انتخاب کړئ',phone:'د WhatsApp شمېره',
+  placeholder:'937XXXXXXXX',button:'د Pairing Code ترلاسه کول',
+  steps:'۱. خپله شمېره د هېواد له کوډ سره ولیکئ.<br>۲. د Pairing Code تڼۍ کېکاږئ.<br>۳. WhatsApp ته لاړ شئ.<br>۴. Linked Devices → Link with phone number instead انتخاب کړئ.',
+  loading:'مهرباني وکړئ انتظار وکړئ...',error:'ستونزه پېښه شوه: ',
+  success:'ستاسو Pairing Code:',invalid:'مهرباني وکړئ سمه شمېره ولیکئ.'
+ },
+ fa:{
+  badge:'● سیستم عمومی اتصال واتساپ',
+  subtitle:'واتساپ خود را به ربات STA LEWANI MD وصل کنید و کد اتصال اختصاصی دریافت نمایید.',
+  server:'انتخاب سرور',phone:'شماره واتساپ',
+  placeholder:'937XXXXXXXX',button:'دریافت کد اتصال',
+  steps:'۱. شماره خود را با کد کشور وارد کنید.<br>۲. روی دریافت کد اتصال بزنید.<br>۳. وارد واتساپ شوید.<br>۴. Linked Devices → Link with phone number instead را انتخاب کنید.',
+  loading:'لطفاً صبر کنید...',error:'خطا: ',success:'کد اتصال شما:',invalid:'لطفاً شماره معتبر وارد کنید.'
+ },
+ ur:{
+  badge:'● عوامی واٹس ایپ پیئرنگ سسٹم',
+  subtitle:'اپنے واٹس ایپ کو STA LEWANI MD بوٹ سے منسلک کریں اور اپنا مخصوص کوڈ حاصل کریں۔',
+  server:'سرور منتخب کریں',phone:'واٹس ایپ نمبر',
+  placeholder:'937XXXXXXXX',button:'پیئرنگ کوڈ حاصل کریں',
+  steps:'۱. ملک کے کوڈ کے ساتھ اپنا نمبر لکھیں۔<br>۲. پیئرنگ کوڈ کے بٹن پر دبائیں۔<br>۳. واٹس ایپ کھولیں۔<br>۴. Linked Devices → Link with phone number instead منتخب کریں۔',
+  loading:'براہ کرم انتظار کریں...',error:'خرابی: ',success:'آپ کا پیئرنگ کوڈ:',invalid:'درست نمبر درج کریں۔'
+ },
+ en:{
+  badge:'● Public WhatsApp Pairing System',
+  subtitle:'Connect your WhatsApp to STA LEWANI MD and receive your unique pairing code.',
+  server:'Select Server',phone:'WhatsApp Number',
+  placeholder:'937XXXXXXXX',button:'Get Pairing Code',
+  steps:'1. Enter your number with country code.<br>2. Press Get Pairing Code.<br>3. Open WhatsApp.<br>4. Select Linked Devices → Link with phone number instead.',
+  loading:'Please wait...',error:'Error: ',success:'Your pairing code:',invalid:'Please enter a valid phone number.'
+ }
+};
+
+const lang=document.getElementById('language');
+function setLanguage(){
+ const t=translations[lang.value];
+ document.documentElement.lang=lang.value;
+ document.documentElement.dir=lang.value==='en'?'ltr':'rtl';
+ document.getElementById('badge').textContent=t.badge;
+ document.getElementById('subtitle').textContent=t.subtitle;
+ document.getElementById('serverLabel').textContent=t.server;
+ document.getElementById('phoneLabel').textContent=t.phone;
+ document.getElementById('number').placeholder=t.placeholder;
+ document.getElementById('pairButton').textContent=t.button;
+ document.getElementById('steps').innerHTML=t.steps;
+}
+lang.addEventListener('change',setLanguage);
+
+async function getPairingCode(){
+ const t=translations[lang.value];
+ const number=document.getElementById('number').value.replace(/\D/g,'');
+ const result=document.getElementById('result');
+ const message=document.getElementById('message');
+ const code=document.getElementById('code');
+ const button=document.getElementById('pairButton');
+
+ result.style.display='block';
+ code.textContent='';
+ if(number.length<10 || number.length>15){
+  message.textContent=t.invalid;return;
+ }
+ button.disabled=true;
+ message.textContent=t.loading;
+ try{
+  const response=await fetch('/pair',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({number,server:document.getElementById('server').value})
+  });
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Pairing failed');
+  message.textContent=t.success;
+  code.textContent=data.code||'';
+ }catch(error){
+  message.textContent=t.error+error.message;
+ }finally{
+  button.disabled=false;
+ }
+}
+setLanguage();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+node_modules/
+.env
+sessions/
+data/
+*.log
+
+backups/
+tmp/
+*.backup*
+input.length
+site-check.js
