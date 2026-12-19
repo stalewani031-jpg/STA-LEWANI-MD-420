@@ -123,8 +123,6 @@ function createSocket(number, session) {
       session.codeRequested = true;
 
       try {
-        await new Promise(resolve => setTimeout(resolve, 1500));
-
         if (session.stopped || session.sock !== socket) return;
 
         const code = await sock.requestPairingCode(number);
