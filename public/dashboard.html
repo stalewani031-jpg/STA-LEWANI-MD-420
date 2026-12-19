@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100609">
+<title>STA LEWANI MD | ROYAL COMMAND</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#3b1018,#100609 55%);color:#fff;font-family:Arial,sans-serif;min-height:100vh;padding:22px}
+.wrap{max-width:950px;margin:auto}.brand{text-align:center;margin:25px 0 35px}.brand h1{color:#ff405d;letter-spacing:3px;font-size:clamp(22px,5vw,36px);text-shadow:0 0 22px #ff294866}.brand p{color:#bd8c97;letter-spacing:3px;font-size:11px}
+.card{background:rgba(32,11,16,.95);border:1px solid #702333;border-radius:18px;padding:22px;margin:15px 0;box-shadow:0 10px 35px #0008}
+input{width:100%;padding:15px;border-radius:10px;border:1px solid #702333;background:#160a0e;color:white;font-size:16px;outline:none}
+button{border:0;border-radius:10px;padding:13px 18px;background:#e92749;color:white;font-weight:bold;cursor:pointer;margin:5px}
+button:hover{filter:brightness(1.2);transform:translateY(-1px)}
+.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:#190b10;border:1px solid #4d1b29;border-radius:13px;padding:17px}.label{font-size:11px;color:#bd8995;letter-spacing:1px}.value{font-size:25px;font-weight:bold;margin-top:10px;color:#ff526d}
+h2{font-size:16px;color:#ff526d;letter-spacing:1px}.modes{display:flex;flex-wrap:wrap;gap:8px}.mode{background:#32111c;border:1px solid #702333}.mode.active{background:#e92749}
+#message{color:#ff8094;font-size:13px;margin-top:12px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.online{color:#65e6a0}.footer{text-align:center;color:#805b65;font-size:11px;padding:25px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="brand"><h1>♥ STA LEWANI MD</h1><p>ROYAL COMMAND CENTER · 420</p></header>
+
+<section id="login" class="card">
+<h2>🔐 OWNER ACCESS</h2>
+<p style="color:#bd8995;font-size:13px">Enter your private dashboard password.</p>
+<input id="password" type="password" placeholder="Dashboard password" autocomplete="current-password">
+<button onclick="login()">UNLOCK COMMAND CENTER</button>
+<div id="message"></div>
+</section>
+
+<main id="panel" class="hidden">
+<div class="card top"><div><h2>👑 COMMAND CENTER</h2><span class="online">● LIVE SYSTEM</span></div><button onclick="logout()">LOG OUT</button></div>
+
+<div class="grid">
+<div class="stat"><div class="label">BOT STATUS</div><div class="value" id="online">ONLINE</div></div>
+<div class="stat"><div class="label">ACTIVE SESSIONS</div><div class="value" id="sessions">—</div></div>
+<div class="stat"><div class="label">📡 WHATSAPP CONNECTION</div><div class="value" id="connection">—</div></div>
+<div class="stat"><div class="label">BOT MODE</div><div class="value" id="mode">—</div></div>
+<div class="stat"><div class="label">AI ENGINE</div><div class="value" id="ai">—</div></div>
+<div class="stat"><div class="label">PROCESS RAM</div><div class="value" id="ram">—</div></div>
+<div class="stat"><div class="label">SYSTEM RAM FREE</div><div class="value" id="free">—</div></div>
+<div class="stat"><div class="label">CPU LOAD</div><div class="value" id="cpu">—</div></div>
+<div class="stat"><div class="label">UPTIME</div><div class="value" id="uptime">—</div></div>
+</div>
+
+<section class="card">
+<h2>⚔️ BOT CONTROL</h2>
+<p style="color:#bd8995;font-size:13px">Choose the bot operating mode.</p>
+<div class="modes">
+<button class="mode" data-mode="public" onclick="setMode('public')">🌍 PUBLIC</button>
+<button class="mode" data-mode="private" onclick="setMode('private')">🔒 PRIVATE</button>
+<button class="mode" data-mode="inbox" onclick="setMode('inbox')">📩 INBOX</button>
+</div>
+<div id="controlMessage"></div>
+</section>
+
+<section class="card">
+<div class="top"><h2>📡 LIVE LOGS</h2><button onclick="refreshLogs()">↻ REFRESH</button></div>
+<pre id="liveLogs" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#100609;border:1px solid #4d1b29;border-radius:10px;padding:14px;color:#9ee6b5;max-height:300px;overflow:auto">Waiting for Owner access...</pre>
+</section>
+<section class="card">
+<h2>🚨 ERROR CENTER</h2>
+<pre id="errorLogs" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#100609;border:1px solid #702333;border-radius:10px;padding:14px;color:#ff8094;max-height:300px;overflow:auto">Waiting for Owner access...</pre>
+</section>
+</main>
+<div class="footer">♥ STA_LEWANI_MD⁴²⁰ 🙃 · ROYAL SYSTEM</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let statusTimer=null, logsTimer=null;
+function startAutoRefresh(){
+ clearInterval(statusTimer); clearInterval(logsTimer);
+ refresh(); refreshLogs();
+ statusTimer=setInterval(refresh,5000);
+ logsTimer=setInterval(refreshLogs,3000);
+}
+async function api(url,options={}) {
+ const r=await fetch(url,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
+ const data=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(data.error||'Request failed');
+ return data;
+}
+async function login(){
+ $('message').textContent='Checking access...';
+ try{await api('/api/dashboard/login',{method:'POST',body:JSON.stringify({password:$('password').value})});$('password').value='';$('login').classList.add('hidden');$('panel').classList.remove('hidden');startAutoRefresh();}
+ catch(e){$('message').textContent=e.message;}
+}
+async function logout(){
+ clearInterval(statusTimer); clearInterval(logsTimer);
+ try{await api('/api/dashboard/logout',{method:'POST'});}catch{}
+ $('panel').classList.add('hidden');$('login').classList.remove('hidden');
+}
+function duration(s){let d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return `${d}d ${h}h ${m}m`;}
+async function refresh(){
+ try{
+ const d=await api('/api/dashboard/status');
+ $('online').textContent=d.online?'ONLINE':'OFFLINE';
+ try {
+  const c = await api('/api/dashboard/connections');
+  $('connection').textContent = c.status.toUpperCase();
+ } catch {
+  $('connection').textContent = 'UNKNOWN';
+ }
+
+ $('sessions').textContent=`${d.activeSessions}/${d.maxSessions}`;
+ $('mode').textContent=d.mode.toUpperCase();
+ $('ai').textContent=d.ai?'ACTIVE':'OFF';
+ $('ram').textContent=d.memory+' MB';
+ $('free').textContent=Math.round(d.freeMemory/1024)+' GB';
+ $('cpu').textContent=d.cpu;
+ $('uptime').textContent=duration(d.uptime);
+ document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===d.mode));
+ }catch(e){$('controlMessage').textContent=e.message;if(e.message==='Unauthorized')logout();}
+}
+
+async function refreshLogs(){
+ try{
+  const d=await api('/api/dashboard/logs');
+  $('liveLogs').textContent=d.live||'No activity logs.';
+  $('errorLogs').textContent=d.errors||'No errors found.';
+ }catch(e){
+  $('liveLogs').textContent=e.message;
+  $('errorLogs').textContent=e.message;
+  if(e.message==='Unauthorized')logout();
+ }
+}
+async function setMode(mode){
+ $('controlMessage').textContent='Updating...';
+ try{await api('/api/dashboard/mode',{method:'POST',body:JSON.stringify({mode})});$('controlMessage').textContent='Mode updated successfully.';refresh();}
+ catch(e){$('controlMessage').textContent=e.message;}
+}
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+</script>
+</body>
+</html>

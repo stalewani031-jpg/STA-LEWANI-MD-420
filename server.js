@@ -1,12 +1,15 @@
+require('dotenv').config();
 const express = require('express');
 const path = require('path');
-const { createPairingSession, restoreSessions } = require('./pairing');
+const { createPairingSession, restoreSessions, activeSessions } = require('./pairing');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: '10kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+
+require('./dashboard')(app, activeSessions);
 
 const ipRequests = new Map();
 const numberRequests = new Map();
@@ -19,6 +22,18 @@ app.get('/health', (req, res) => {
   res.json({
     status: 'online',
     name: 'STA LEWANI MD PUBLIC'
+  });
+});
+
+app.get('/api/status', (req, res) => {
+  const sessions = [...activeSessions.values()];
+  const connected = sessions.filter(session => session.connectionStatus === 'connected').length;
+
+  res.json({
+    status: 'online',
+    name: 'STA LEWANI MD',
+    uptime: Math.floor(process.uptime()),
+    timestamp: Date.now()
   });
 });
 
