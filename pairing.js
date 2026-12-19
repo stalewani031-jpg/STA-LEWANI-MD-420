@@ -41,10 +41,11 @@ async function setupChannelAutoReactions(sock, session) {
 
 function createSocket(number, session) {
   if (session.stopped) return;
+  session.connectionStatus = 'connecting';
 
   const sock = makeWASocket({
     auth: session.state,
-    logger: pino({ level: 'silent' }),
+    logger: pino({ level: 'error' }),
     printQRInTerminal: false,
     browser: Browsers.macOS('Desktop'),
     markOnlineOnConnect: false,
@@ -56,6 +57,11 @@ function createSocket(number, session) {
   sock.ev.on('creds.update', session.saveCreds);
 
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
+    console.log('MESSAGE EVENT:', type, (messages || []).map(m => ({
+      fromMe: !!m.key?.fromMe,
+      jid: m.key?.remoteJid,
+      contentType: Object.keys(m.message || {})
+    })));
     if (type !== 'notify') return;
 
     for (const message of messages) {
@@ -100,6 +106,8 @@ function createSocket(number, session) {
     if (session.stopped || session.sock !== socket) return;
 
     if (update.connection === 'open') {
+      session.connectionStatus = 'connected';
+      session.lastConnectedAt = Date.now();
       session.reconnectAttempts = 0;
       console.log('STA LEWANI MD connected:', number);
       session.channelReactionJids ||= new Set();
@@ -111,7 +119,7 @@ function createSocket(number, session) {
     }
 
     if (update.qr && !session.codeRequested &&
-        !session.state.creds.me?.id) {
+        !session.state.creds.registered) {
       session.codeRequested = true;
 
       try {
@@ -134,6 +142,7 @@ function createSocket(number, session) {
         }
 
         session.stopped = true;
+        session.connectionStatus = 'disconnected';
         activeSessions.delete(number);
         sock.end();
       }
@@ -141,11 +150,13 @@ function createSocket(number, session) {
 
     if (update.connection === 'close') {
       if (session.stopped) return;
+      session.connectionStatus = 'reconnecting';
 
       const statusCode =
         update.lastDisconnect?.error?.output?.statusCode;
 
       console.log('WhatsApp disconnected:', number, statusCode);
+      console.error('DISCONNECT DETAILS:', update.lastDisconnect?.error);
 
       if (
         statusCode === DisconnectReason.loggedOut ||
@@ -154,6 +165,7 @@ function createSocket(number, session) {
         statusCode === DisconnectReason.connectionReplaced
       ) {
         session.stopped = true;
+        session.connectionStatus = 'disconnected';
         activeSessions.delete(number);
 
         if (!session.pairingSettled) {
@@ -209,8 +221,12 @@ async function createPairingSession(number) {
     pairingTimer: null,
     reconnectTimer: null,
     reconnectAttempts: 0,
+    connectionStatus: 'connecting',
+    lastConnectedAt: null,
     resolvePairing: null,
-    rejectPairing: null
+    rejectPairing: null,
+    channelReactionJids: new Set(),
+    channelReactedMessages: new Set()
   };
 
   activeSessions.set(number, session);
@@ -230,6 +246,7 @@ async function createPairingSession(number) {
 
         session.pairingSettled = true;
         session.stopped = true;
+        session.connectionStatus = 'disconnected';
         activeSessions.delete(number);
 
         clearTimeout(session.reconnectTimer);
@@ -280,7 +297,10 @@ async function restoreSessions() {
         sock: null, state: auth.state, saveCreds: auth.saveCreds,
         stopped: false, codeRequested: true, pairingSettled: true,
         pairingTimer: null, reconnectTimer: null, reconnectAttempts: 0,
-        resolvePairing: null, rejectPairing: null
+        connectionStatus: 'connecting', lastConnectedAt: null,
+        resolvePairing: null, rejectPairing: null,
+    channelReactionJids: new Set(),
+    channelReactedMessages: new Set()
       };
 
       activeSessions.set(number, session);
